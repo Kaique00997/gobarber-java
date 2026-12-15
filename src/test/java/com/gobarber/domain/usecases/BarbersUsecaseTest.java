@@ -1,4 +1,4 @@
-﻿package com.gobarber.domain.usecases;
+package com.gobarber.domain.usecases;
 
 import static org.junit.jupiter.api.Assertions.*;
 

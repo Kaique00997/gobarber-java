@@ -1,4 +1,4 @@
-﻿package com.gobarber.inmemory;
+package com.gobarber.inmemory;
 
 import java.time.Instant;
 import java.util.LinkedList;

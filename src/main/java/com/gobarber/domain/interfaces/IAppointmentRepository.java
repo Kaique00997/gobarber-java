@@ -1,4 +1,4 @@
-﻿package com.gobarber.domain.interfaces;
+package com.gobarber.domain.interfaces;
 
 import java.time.Instant;
 import java.util.Optional;

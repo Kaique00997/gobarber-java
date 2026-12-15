@@ -1,4 +1,4 @@
-﻿package com.gobarber.domain.services.barbers;
+package com.gobarber.domain.services.barbers;
 
 import static org.junit.jupiter.api.Assertions.*;
 
