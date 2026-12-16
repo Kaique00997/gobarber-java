@@ -21,7 +21,7 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   private record SutOutput(CreateBarberService sut, InMemoryBarberRepository barbersRepository,
       InMemoryUserRepository usersRepository) {}
 
-  private final String description = "Classic cuts and beard styling";
+  private User.Factory userFactory = new User.Factory();
 
   private SutOutput makeSut() {
     var barbersRepository = new InMemoryBarberRepository();
@@ -73,9 +73,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   void shouldTrimLocationAndDescriptionWhenCreatingBarber() {
     var user = registerUser();
 
-    var response = env.sut().handle(
-        new CreateBarberService.Request("John Barber", "  " + location + "  ", "  " + description + "  ", true, true,
-            user.getId()));
+    var response = env.sut().handle(new CreateBarberService.Request("John Barber", "  " + location + "  ",
+        "  " + description + "  ", true, true, user.getId()));
 
     assertTrue(response.isRight());
 

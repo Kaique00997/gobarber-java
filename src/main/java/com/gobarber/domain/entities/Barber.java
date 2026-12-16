@@ -13,7 +13,7 @@ import com.gobarber.domain.entities.modules.Name;
 public class Barber extends Entity<Barber.BarberProps> {
   public record BarberProps(Name name, String location, String description, boolean openAtNight, boolean openOnWeekends,
       String userId) {}
-  
+
   public record CreateProps(String name, String location, String description, boolean openAtNight,
       boolean openOnWeekends, String userId) {}
 

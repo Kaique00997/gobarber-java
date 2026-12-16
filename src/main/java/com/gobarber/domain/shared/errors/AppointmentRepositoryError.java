@@ -15,17 +15,16 @@ public class AppointmentRepositoryError extends AppError {
   }
 
   public static AppointmentRepositoryError alreadyBooked(String date) {
-    return new AppointmentRepositoryError(Reason.ALREADY_BOOKED,
-        "Appointment at \"" + date + "\" is already booked.", 406);
+    return new AppointmentRepositoryError(Reason.ALREADY_BOOKED, "Appointment at \"" + date + "\" is already booked.",
+        406);
   }
 
   public static AppointmentRepositoryError notFound(String id) {
-    return new AppointmentRepositoryError(Reason.NOT_FOUND,
-        "Appointment with ID: \"" + id + "\" does not exist.", 404);
+    return new AppointmentRepositoryError(Reason.NOT_FOUND, "Appointment with ID: \"" + id + "\" does not exist.", 404);
   }
-  
+
   public static AppointmentRepositoryError barberAlreadyBooked(String barberId, String date) {
-  return new AppointmentRepositoryError(Reason.ALREADY_BOOKED,
-      "Barber \"" + barberId + "\" already has an appointment at \"" + date + "\".", 406);
+    return new AppointmentRepositoryError(Reason.ALREADY_BOOKED,
+        "Barber \"" + barberId + "\" already has an appointment at \"" + date + "\".", 406);
   }
 }

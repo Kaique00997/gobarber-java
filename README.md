@@ -2,6 +2,12 @@
 
 > Documentação gerada com uso de IA.
 
+Para compilar e rodar a aplicação
+
+```bash
+mvn compile exec:java -Dexec.mainClass="com.gobarber.Main"
+```
+
 ## Sumário
 
 - [1. Organização do código](#1-organização-do-código)

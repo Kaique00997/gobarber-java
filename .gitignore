@@ -13,3 +13,4 @@ target/
 .classpath
 .DS_Store
 Thumbs.db
+database/database.json

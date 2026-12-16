@@ -34,8 +34,7 @@ class BarbersUsecaseTest extends BaseTest<BarbersUsecase> {
   }
 
   private Barber createAndSaveBarber() {
-    var barberOrError = barberFactory
-        .create(new Barber.CreateProps(name, location, description, true, true, userId));
+    var barberOrError = barberFactory.create(new Barber.CreateProps(name, location, description, true, true, userId));
     var barber = ((Either.Right<AppError, Barber>) barberOrError).value();
     return env.barbersRepository().save(barber);
   }

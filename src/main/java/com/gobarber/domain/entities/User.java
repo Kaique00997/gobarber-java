@@ -18,7 +18,7 @@ public class User extends Entity<User.UserProps> {
       this(name, email, password, location, null);
     }
   }
-  
+
   // Type of what Create method must receive
   public record CreateProps(String name, String email, String password, String location, String avatar) {
     public CreateProps(String name, String email, String password, String location) {

@@ -26,7 +26,7 @@ class BarberTest extends BaseTest<Barber.Factory> {
         .create(new Barber.CreateProps(barberName, barberLocation, description, openAtNight, openOnWeekends, userId));
     currentResponse = ((Either.Right<AppError, Barber>) response).value();
   }
-  
+
   // Create Barber Tests
   @Test
   void mustReturnInvalidNameErrorWhenBarberNameIsInvalid() {
@@ -64,7 +64,7 @@ class BarberTest extends BaseTest<Barber.Factory> {
     assertFalse(barber.openAtNight);
     assertFalse(barber.openOnWeekends);
   }
-  
+
   // Shouldn't Update Barber Tests
   @Test
   void mustNotUpdateBarberWhenCurrentBarberIsNull() {
@@ -211,7 +211,8 @@ class BarberTest extends BaseTest<Barber.Factory> {
 
   @Test
   void mustNotChangeTheCurrentBarberWhenUpdating() {
-    var updatedProps = Barber.UpdateProps.builder().name(newBarberName).location(newBarberLocation).openAtNight(false).build();
+    var updatedProps = Barber.UpdateProps.builder().name(newBarberName).location(newBarberLocation).openAtNight(false)
+        .build();
 
     var updatedResponse = this.sut.update(currentResponse, updatedProps);
 

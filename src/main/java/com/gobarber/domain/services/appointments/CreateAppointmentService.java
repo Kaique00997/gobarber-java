@@ -23,8 +23,8 @@ public class CreateAppointmentService
 
   public record Request(String barberId, String userId, Instant solicitedDate) implements ServiceRequest {}
 
-  public record AppointmentOutput(String id, String barberId, String userId, Instant solicitedDate,
-      Instant createdAt, Instant updatedAt) implements ServiceOutput {}
+  public record AppointmentOutput(String id, String barberId, String userId, Instant solicitedDate, Instant createdAt,
+      Instant updatedAt) implements ServiceOutput {}
 
   public record Response(AppointmentOutput output) implements ServiceResponse<AppointmentOutput> {}
 

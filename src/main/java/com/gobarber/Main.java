@@ -12,7 +12,7 @@ public class Main {
     int port = 3333;
     HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
-    var userRepository = new JsonDatabaseServer("database/database.json");
+    var userRepository = new JsonDatabaseServer("database/database.json", "database/base-database.json");
 
     var userModule = UserFactory.make(userRepository);
 

@@ -28,6 +28,7 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
   private record SutOutput(CreateAppointmentService sut, InMemoryAppointmentRepository appointmentsRepository,
       InMemoryBarberRepository barbersRepository, InMemoryUserRepository usersRepository) {}
 
+  private final User.Factory userFactory = new User.Factory();
   private final Barber.Factory barberFactory = new Barber.Factory();
 
   private SutOutput makeSut() {
@@ -69,8 +70,7 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
     var barber = registerBarber(user.getId());
     Instant solicitedDate = Instant.now().plus(1, ChronoUnit.DAYS);
 
-    var response = env.sut()
-        .handle(new CreateAppointmentService.Request(barber.getId(), user.getId(), solicitedDate));
+    var response = env.sut().handle(new CreateAppointmentService.Request(barber.getId(), user.getId(), solicitedDate));
 
     assertTrue(response.isRight());
 

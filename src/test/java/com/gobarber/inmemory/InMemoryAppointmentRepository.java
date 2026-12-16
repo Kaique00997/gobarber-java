@@ -35,8 +35,10 @@ public class InMemoryAppointmentRepository implements IAppointmentRepository {
         appointments.add(appointment);
       }
     }
+
     return appointments;
   }
+  
 
   @Override
   public Appointments save(Appointments appointment) {

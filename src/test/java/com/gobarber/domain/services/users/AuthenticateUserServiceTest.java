@@ -15,10 +15,7 @@ import com.gobarber.domain.shared.errors.InvalidCredentialsError;
 import com.gobarber.inmemory.InMemoryUserRepository;
 
 class AuthenticateUserServiceTest {
-  private record SutOutput(
-      AuthenticateUserService sut,
-      InMemoryUserRepository usersRepository,
-      HashAdapter hashAdapter,
+  private record SutOutput(AuthenticateUserService sut, InMemoryUserRepository usersRepository, HashAdapter hashAdapter,
       TokenAdapter tokenAdapter) {}
 
   private final String name = "John Doe";
@@ -47,8 +44,7 @@ class AuthenticateUserServiceTest {
 
   // 3. Auxiliary method for simulating a registered user
   private User registerUser() {
-    var userOrError = new User.Factory().create(
-        new User.CreateProps(name, email, password, location));
+    var userOrError = new User.Factory().create(new User.CreateProps(name, email, password, location));
 
     User validUser = ((Either.Right<AppError, User>) userOrError).value();
     validUser.password = env.hashAdapter().generateHash(password);
@@ -85,8 +81,7 @@ class AuthenticateUserServiceTest {
   // 5. Scenario 2: Email not found
   @Test
   void shouldNotAuthenticateWithNonExistentEmail() {
-    var response = env.sut().handle(
-        new AuthenticateUserService.Request("naoexiste@doe.com", password));
+    var response = env.sut().handle(new AuthenticateUserService.Request("naoexiste@doe.com", password));
 
     assertTrue(response.isLeft());
 
@@ -101,8 +96,7 @@ class AuthenticateUserServiceTest {
   void shouldNotAuthenticateWithWrongPassword() {
     registerUser();
 
-    var response = env.sut().handle(
-        new AuthenticateUserService.Request(email, "senha-errada"));
+    var response = env.sut().handle(new AuthenticateUserService.Request(email, "senha-errada"));
 
     assertTrue(response.isLeft());
 

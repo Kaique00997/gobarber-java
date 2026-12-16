@@ -1,5 +1,6 @@
 package com.gobarber.app.infra.database;
 
+import java.nio.file.StandardCopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedList;
@@ -17,12 +18,18 @@ import com.gobarber.domain.shared.Either;
 
 public class JsonDatabaseServer implements IUserRepository {
   private final Path filePath;
+  private final Path baseFilePath;
   private final User.Factory userFactory = new User.Factory();
 
-  public JsonDatabaseServer(String path) {
+  public JsonDatabaseServer(String path, String basePath) {
     this.filePath = Path.of(path);
+    this.baseFilePath = (basePath != null && !basePath.isBlank()) ? Path.of(basePath) : null;
 
     initFile();
+  }
+
+  public JsonDatabaseServer(String path) {
+    this(path, null);
   }
 
   private void initFile() {
@@ -30,8 +37,13 @@ public class JsonDatabaseServer implements IUserRepository {
       if (filePath.getParent() != null) {
         Files.createDirectories(filePath.getParent());
       }
+
       if (!Files.exists(filePath)) {
-        Files.writeString(filePath, "[]");
+        if (baseFilePath != null && Files.exists(baseFilePath)) {
+          Files.copy(baseFilePath, filePath, StandardCopyOption.REPLACE_EXISTING);
+        } else {
+          Files.writeString(filePath, "[]");
+        }
       }
     } catch (Exception exception) {
       throw new RuntimeException("Erro ao inicializar arquivo JSON", exception);

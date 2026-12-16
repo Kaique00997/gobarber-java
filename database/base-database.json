@@ -1,0 +1,4 @@
+[
+  {"id":"944f237d-0ab0-4fe6-bb09-17628e611d04","name":"John Doe","email":"john@doe.com","password":"V2JdWPWu/a2FtWyZhPgmNQ==:c6jD+5wVFZELJSa9lrId2e2er48jq+VNrC7/mmfhw/Y=","location":"Somewhere Over the Rainbow","createdAt":"2026-12-13T23:16:04.976456929Z","updatedAt":"2026-12-13T23:16:04.976458325Z"},
+  {"id":"ae8d3d9e-0f68-4881-8db1-1f7c34008eb9","name":"Jane Doe","email":"jane@doe.com","password":"8408XhS7LDpLImaGfxmUWg==:WkP3M0l7Itgko4m+swV/+MJbJmTMhcBYF2TKCr5HP7A=","location":"Somewhere Over the Rainbow","createdAt":"2026-12-13T23:16:04.976520832Z","updatedAt":"2026-12-13T23:16:04.976523137Z"},
+]

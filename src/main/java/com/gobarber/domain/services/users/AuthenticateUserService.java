@@ -22,7 +22,7 @@ public class AuthenticateUserService
     extends
       Service<AuthenticateUserService.Request, AuthenticateUserService.Response, IUserRepository, UsersUsecase, User.Factory> {
 
-public record Request(String email, String password) implements ServiceRequest {}
+  public record Request(String email, String password) implements ServiceRequest {}
 
   public record UserOutput(String id, String name, String email, String location, String avatar, Instant createdAt,
       Instant updatedAt) implements ServiceOutput {}
@@ -41,27 +41,27 @@ public record Request(String email, String password) implements ServiceRequest {
   }
 
   @Override
-public Either<AppError, Response> handle(Request request) {
-  if (request == null || request.email() == null || request.password() == null) {
-    return Either.left(InvalidCredentialsError.invalidCredentials());
-  }
+  public Either<AppError, Response> handle(Request request) {
+    if (request == null || request.email() == null || request.password() == null) {
+      return Either.left(InvalidCredentialsError.invalidCredentials());
+    }
 
-  var userOptional = this.repository.findByEmail(request.email());
+    var userOptional = this.repository.findByEmail(request.email());
 
     if (userOptional.isEmpty()) {
-        return Either.left(InvalidCredentialsError.invalidCredentials());
+      return Either.left(InvalidCredentialsError.invalidCredentials());
     }
 
     User user = userOptional.get();
     boolean passwordMatches = this.hashAdapter.compareHash(request.password(), user.password);
 
     if (!passwordMatches) {
-        return Either.left(InvalidCredentialsError.invalidCredentials());
+      return Either.left(InvalidCredentialsError.invalidCredentials());
     }
     String token = this.tokenAdapter.createToken(user.getId());
 
-    var userOutput = new UserOutput(user.getId(), user.name.value, user.email, user.location,
-    user.avatar, user.getCreatedAt(), user.getUpdatedAt());
+    var userOutput = new UserOutput(user.getId(), user.name.value, user.email, user.location, user.avatar,
+        user.getCreatedAt(), user.getUpdatedAt());
 
     return Either.right(new Response(userOutput, token));
   }
