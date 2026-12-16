@@ -1,33 +1,38 @@
-package com.gobarber.domain.usecases;
+﻿package com.gobarber.domain.usecases;
 
 import static org.junit.jupiter.api.Assertions.*;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.gobarber.domain.entities.Appointments;
+import com.gobarber.domain.entities.Barber;
+import com.gobarber.domain.entities.User;
 import com.gobarber.domain.shared.AppError;
 import com.gobarber.domain.shared.Either;
 import com.gobarber.domain.shared.errors.AppointmentRepositoryError;
+import com.gobarber.domain.shared.errors.BarberRepositoryError;
+import com.gobarber.domain.shared.errors.UserRepositoryError;
 import com.gobarber.inmemory.InMemoryAppointmentRepository;
+import com.gobarber.inmemory.InMemoryBarberRepository;
+import com.gobarber.inmemory.InMemoryUserRepository;
 import com.gobarber.shared.BaseTest;
 
 class AppointmentsUsecaseTest extends BaseTest<AppointmentsUsecase> {
-  private record SutOutput(AppointmentsUsecase sut, InMemoryAppointmentRepository appointmentsRepository) {}
+  private record SutOutput(AppointmentsUsecase sut, InMemoryAppointmentRepository appointmentsRepository,
+      InMemoryBarberRepository barbersRepository, InMemoryUserRepository usersRepository) {}
 
   private final Appointments.Factory appointmentsFactory = new Appointments.Factory();
-  private final String barberId = "barber-123-456";
-  private final String userId = "user-123-456";
-  private final Instant solicitedDate = Instant.now().plus(2, ChronoUnit.DAYS);
+  private final Barber.Factory barberFactory = new Barber.Factory();
+  private final User.Factory userFactory = new User.Factory();
 
   private SutOutput makeSut() {
     var appointmentsRepository = new InMemoryAppointmentRepository();
-    this.sut = new AppointmentsUsecase(appointmentsRepository);
+    var barbersRepository = new InMemoryBarberRepository();
+    var usersRepository = new InMemoryUserRepository();
+    this.sut = new AppointmentsUsecase(appointmentsRepository, barbersRepository, usersRepository);
 
-    return new SutOutput(this.sut, appointmentsRepository);
+    return new SutOutput(this.sut, appointmentsRepository, barbersRepository, usersRepository);
   }
 
   private SutOutput env;
@@ -37,12 +42,64 @@ class AppointmentsUsecaseTest extends BaseTest<AppointmentsUsecase> {
     env = makeSut();
   }
 
+  private User createAndSaveUser() {
+    var userOrError = userFactory.create(new User.CreateProps(name, email, password, location, null));
+    var user = ((Either.Right<AppError, User>) userOrError).value();
+    return env.usersRepository().save(user);
+  }
+
+  private Barber createAndSaveBarber() {
+    var barberOrError = barberFactory
+        .create(new Barber.CreateProps(barberName, barberLocation, description, openAtNight, openOnWeekends, userId));
+    var barber = ((Either.Right<AppError, Barber>) barberOrError).value();
+    return env.barbersRepository().save(barber);
+  }
+
   private Appointments createAndSaveAppointment() {
-    Instant now = Instant.now();
     var appointmentOrError = appointmentsFactory
-        .create(new Appointments.CreateProps(barberId, userId, solicitedDate, now, now));
+        .create(new Appointments.CreateProps(barberId, userId, solicitedDate, createdAt, updatedAt));
     var appointment = ((Either.Right<AppError, Appointments>) appointmentOrError).value();
     return env.appointmentsRepository().save(appointment);
+  }
+
+  @Test
+  void shouldReturnBarberWhenBarberIdExists() {
+    var savedBarber = createAndSaveBarber();
+
+    var foundBarber = env.sut().checkBarberDoesNotExists(savedBarber.getId());
+
+    assertNotNull(foundBarber);
+    assertEquals(savedBarber.getId(), foundBarber.getId());
+  }
+
+  @Test
+  void shouldThrowWhenBarberIdDoesNotExist() {
+    var error = assertThrows(BarberRepositoryError.class, () -> {
+      env.sut().checkBarberDoesNotExists("non-existent-barber");
+    });
+
+    assertEquals(BarberRepositoryError.Reason.NOT_FOUND, error.reason);
+    assertEquals(BarberRepositoryError.notFound("non-existent-barber").getMessage(), error.getMessage());
+  }
+
+  @Test
+  void shouldReturnUserWhenUserIdExists() {
+    var savedUser = createAndSaveUser();
+
+    var foundUser = env.sut().checkUserDoesNotExists(savedUser.getId());
+
+    assertNotNull(foundUser);
+    assertEquals(savedUser.getId(), foundUser.getId());
+  }
+
+  @Test
+  void shouldThrowWhenUserIdDoesNotExist() {
+    var error = assertThrows(UserRepositoryError.class, () -> {
+      env.sut().checkUserDoesNotExists("non-existent-user");
+    });
+
+    assertEquals(UserRepositoryError.Reason.NOT_FOUND, error.reason);
+    assertEquals(UserRepositoryError.notFound("non-existent-user").getMessage(), error.getMessage());
   }
 
   @Test

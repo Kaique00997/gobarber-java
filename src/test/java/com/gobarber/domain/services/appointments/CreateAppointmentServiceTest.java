@@ -1,4 +1,4 @@
-package com.gobarber.domain.services.appointments;
+﻿package com.gobarber.domain.services.appointments;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,8 +17,6 @@ import com.gobarber.domain.shared.errors.BarberRepositoryError;
 import com.gobarber.domain.shared.errors.InvalidSolicitedDateError;
 import com.gobarber.domain.shared.errors.UserRepositoryError;
 import com.gobarber.domain.usecases.AppointmentsUsecase;
-import com.gobarber.domain.usecases.BarbersUsecase;
-import com.gobarber.domain.usecases.UsersUsecase;
 import com.gobarber.inmemory.InMemoryAppointmentRepository;
 import com.gobarber.inmemory.InMemoryBarberRepository;
 import com.gobarber.inmemory.InMemoryUserRepository;
@@ -28,18 +26,16 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
   private record SutOutput(CreateAppointmentService sut, InMemoryAppointmentRepository appointmentsRepository,
       InMemoryBarberRepository barbersRepository, InMemoryUserRepository usersRepository) {}
 
-  private final User.Factory userFactory = new User.Factory();
   private final Barber.Factory barberFactory = new Barber.Factory();
+  private final User.Factory userFactory = new User.Factory();
 
   private SutOutput makeSut() {
     var appointmentsRepository = new InMemoryAppointmentRepository();
     var barbersRepository = new InMemoryBarberRepository();
     var usersRepository = new InMemoryUserRepository();
-    var appointmentsUsecase = new AppointmentsUsecase(appointmentsRepository);
-    var barbersUsecase = new BarbersUsecase(barbersRepository);
-    var usersUsecase = new UsersUsecase(usersRepository);
+    var appointmentsUsecase = new AppointmentsUsecase(appointmentsRepository, barbersRepository, usersRepository);
 
-    this.sut = new CreateAppointmentService(appointmentsRepository, appointmentsUsecase, barbersUsecase, usersUsecase);
+    this.sut = new CreateAppointmentService(appointmentsRepository, appointmentsUsecase);
 
     return new SutOutput(this.sut, appointmentsRepository, barbersRepository, usersRepository);
   }
@@ -52,14 +48,14 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
   }
 
   private User registerUser() {
-    var userOrError = userFactory.create(new User.CreateProps(name, email, password, location));
+    var userOrError = userFactory.create(new User.CreateProps(name, email, password, location, null));
     var user = ((Either.Right<AppError, User>) userOrError).value();
     return env.usersRepository().save(user);
   }
 
   private Barber registerBarber(String ownerUserId) {
-    var barberOrError = barberFactory
-        .create(new Barber.CreateProps("John Barber", location, "Classic cuts", true, true, ownerUserId));
+    var barberOrError = barberFactory.create(
+        new Barber.CreateProps(barberName, barberLocation, description, openAtNight, openOnWeekends, ownerUserId));
     var barber = ((Either.Right<AppError, Barber>) barberOrError).value();
     return env.barbersRepository().save(barber);
   }
@@ -68,9 +64,10 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
   void shouldBeAbleToCreateANewAppointment() {
     var user = registerUser();
     var barber = registerBarber(user.getId());
-    Instant solicitedDate = Instant.now().plus(1, ChronoUnit.DAYS);
+    Instant futureSolicitedDate = Instant.now().plus(1, ChronoUnit.DAYS);
 
-    var response = env.sut().handle(new CreateAppointmentService.Request(barber.getId(), user.getId(), solicitedDate));
+    var response = env.sut()
+        .handle(new CreateAppointmentService.Request(barber.getId(), user.getId(), futureSolicitedDate));
 
     assertTrue(response.isRight());
 
@@ -80,17 +77,17 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
     assertNotNull(data.output().id());
     assertEquals(barber.getId(), data.output().barberId());
     assertEquals(user.getId(), data.output().userId());
-    assertEquals(solicitedDate, data.output().solicitedDate());
+    assertEquals(futureSolicitedDate, data.output().solicitedDate());
     assertEquals(1, env.appointmentsRepository().items.size());
   }
 
   @Test
   void shouldNotCreateAppointmentWhenBarberDoesNotExist() {
     var user = registerUser();
-    Instant solicitedDate = Instant.now().plus(1, ChronoUnit.DAYS);
+    Instant futureSolicitedDate = Instant.now().plus(1, ChronoUnit.DAYS);
 
     var error = assertThrows(BarberRepositoryError.class, () -> {
-      env.sut().handle(new CreateAppointmentService.Request("invalid-barber", user.getId(), solicitedDate));
+      env.sut().handle(new CreateAppointmentService.Request("invalid-barber", user.getId(), futureSolicitedDate));
     });
 
     assertEquals(BarberRepositoryError.Reason.NOT_FOUND, error.reason);
@@ -102,10 +99,10 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
   void shouldNotCreateAppointmentWhenUserDoesNotExist() {
     var owner = registerUser();
     var barber = registerBarber(owner.getId());
-    Instant solicitedDate = Instant.now().plus(1, ChronoUnit.DAYS);
+    Instant futureSolicitedDate = Instant.now().plus(1, ChronoUnit.DAYS);
 
     var error = assertThrows(UserRepositoryError.class, () -> {
-      env.sut().handle(new CreateAppointmentService.Request(barber.getId(), "invalid-user", solicitedDate));
+      env.sut().handle(new CreateAppointmentService.Request(barber.getId(), "invalid-user", futureSolicitedDate));
     });
 
     assertEquals(UserRepositoryError.Reason.NOT_FOUND, error.reason);
@@ -117,8 +114,8 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
   void shouldNotCreateAppointmentWhenBarberIsAlreadyBookedAtDate() {
     var user = registerUser();
     var barber = registerBarber(user.getId());
-    Instant solicitedDate = Instant.now().plus(1, ChronoUnit.DAYS);
-    var request = new CreateAppointmentService.Request(barber.getId(), user.getId(), solicitedDate);
+    Instant futureSolicitedDate = Instant.now().plus(1, ChronoUnit.DAYS);
+    var request = new CreateAppointmentService.Request(barber.getId(), user.getId(), futureSolicitedDate);
 
     env.sut().handle(request);
 
@@ -127,7 +124,8 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
     });
 
     assertEquals(AppointmentRepositoryError.Reason.ALREADY_BOOKED, error.reason);
-    assertEquals(AppointmentRepositoryError.barberAlreadyBooked(barber.getId(), solicitedDate.toString()).getMessage(),
+    assertEquals(
+        AppointmentRepositoryError.barberAlreadyBooked(barber.getId(), futureSolicitedDate.toString()).getMessage(),
         error.getMessage());
   }
 
@@ -135,9 +133,9 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
   void shouldReturnLeftWhenSolicitedDateIsInThePast() {
     var user = registerUser();
     var barber = registerBarber(user.getId());
-    Instant pastDate = Instant.now().minus(1, ChronoUnit.DAYS);
 
-    var response = env.sut().handle(new CreateAppointmentService.Request(barber.getId(), user.getId(), pastDate));
+    var response = env.sut()
+        .handle(new CreateAppointmentService.Request(barber.getId(), user.getId(), invalidSolicitedDate));
 
     assertTrue(response.isLeft());
     assertTrue(env.appointmentsRepository().items.isEmpty());
@@ -145,6 +143,21 @@ class CreateAppointmentServiceTest extends BaseTest<CreateAppointmentService> {
     if (response instanceof Either.Left<AppError, CreateAppointmentService.Response> left) {
       assertInstanceOf(InvalidSolicitedDateError.class, left.value());
       assertEquals(InvalidSolicitedDateError.Reason.BEFORE_CREATION_DATE, left.value().reason);
+    }
+  }
+
+  @Test
+  void shouldReturnLeftWhenSolicitedDateIsNull() {
+    var user = registerUser();
+    var barber = registerBarber(user.getId());
+
+    var response = env.sut().handle(new CreateAppointmentService.Request(barber.getId(), user.getId(), null));
+
+    assertTrue(response.isLeft());
+    assertTrue(env.appointmentsRepository().items.isEmpty());
+
+    if (response instanceof Either.Left<AppError, CreateAppointmentService.Response> left) {
+      assertInstanceOf(InvalidSolicitedDateError.class, left.value());
     }
   }
 }

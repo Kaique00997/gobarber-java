@@ -1,4 +1,4 @@
-package com.gobarber.domain.services.appointments;
+﻿package com.gobarber.domain.services.appointments;
 
 import java.time.Instant;
 
@@ -7,12 +7,8 @@ import com.gobarber.domain.entities.Appointments;
 import com.gobarber.domain.interfaces.IAppointmentRepository;
 import com.gobarber.domain.shared.AppError;
 import com.gobarber.domain.shared.Either;
-import com.gobarber.domain.shared.errors.BarberRepositoryError;
 import com.gobarber.domain.shared.errors.InvalidSolicitedDateError;
-import com.gobarber.domain.shared.errors.UserRepositoryError;
 import com.gobarber.domain.usecases.AppointmentsUsecase;
-import com.gobarber.domain.usecases.BarbersUsecase;
-import com.gobarber.domain.usecases.UsersUsecase;
 
 /**
  * Creates and persists a new Appointment for a Barber and a User.
@@ -23,41 +19,28 @@ public class CreateAppointmentService
 
   public record Request(String barberId, String userId, Instant solicitedDate) implements ServiceRequest {}
 
-  public record AppointmentOutput(String id, String barberId, String userId, Instant solicitedDate, Instant createdAt,
-      Instant updatedAt) implements ServiceOutput {}
+  public record AppointmentOutput(String id, String barberId, String userId, Instant solicitedDate,
+      Instant createdAt, Instant updatedAt) implements ServiceOutput {}
 
   public record Response(AppointmentOutput output) implements ServiceResponse<AppointmentOutput> {}
 
-  private final BarbersUsecase barbersUsecase;
-  private final UsersUsecase usersUsecase;
-
   public CreateAppointmentService(IAppointmentRepository appointmentsRepository,
-      AppointmentsUsecase appointmentsUsecase, BarbersUsecase barbersUsecase, UsersUsecase usersUsecase) {
+      AppointmentsUsecase appointmentsUsecase) {
     super(appointmentsRepository, appointmentsUsecase, new Appointments.Factory());
-
-    this.barbersUsecase = barbersUsecase;
-    this.usersUsecase = usersUsecase;
   }
 
   @Override
   public Either<AppError, Response> handle(Request request) {
-    if (request.barberId() == null || request.barberId().isBlank()) {
-      throw BarberRepositoryError.notFound(request.barberId());
-    }
+    String normalizedBarberId = request.barberId() != null ? request.barberId().trim() : null;
+    String normalizedUserId = request.userId() != null ? request.userId().trim() : null;
 
-    if (request.userId() == null || request.userId().isBlank()) {
-      throw UserRepositoryError.notFound(request.userId());
-    }
+    this.usecase.checkBarberDoesNotExists(normalizedBarberId);
+    this.usecase.checkUserDoesNotExists(normalizedUserId);
 
     if (request.solicitedDate() == null) {
       return Either.left(InvalidSolicitedDateError.beforeCreationDate());
     }
 
-    String normalizedBarberId = request.barberId().trim();
-    String normalizedUserId = request.userId().trim();
-
-    this.barbersUsecase.checkBarberDoesNotExists(normalizedBarberId);
-    this.usersUsecase.checkUserDoesNotExists(normalizedUserId);
     this.usecase.checkAppointmentAlreadyExists(normalizedBarberId, request.solicitedDate());
 
     Instant now = Instant.now();

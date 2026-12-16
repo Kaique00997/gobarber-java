@@ -1,4 +1,4 @@
-package com.gobarber.domain.services.barbers;
+﻿package com.gobarber.domain.services.barbers;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,7 +12,6 @@ import com.gobarber.domain.shared.errors.BarberRepositoryError;
 import com.gobarber.domain.shared.errors.InvalidNameError;
 import com.gobarber.domain.shared.errors.UserRepositoryError;
 import com.gobarber.domain.usecases.BarbersUsecase;
-import com.gobarber.domain.usecases.UsersUsecase;
 import com.gobarber.inmemory.InMemoryBarberRepository;
 import com.gobarber.inmemory.InMemoryUserRepository;
 import com.gobarber.shared.BaseTest;
@@ -21,15 +20,14 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   private record SutOutput(CreateBarberService sut, InMemoryBarberRepository barbersRepository,
       InMemoryUserRepository usersRepository) {}
 
-  private User.Factory userFactory = new User.Factory();
+  private final User.Factory userFactory = new User.Factory();
 
   private SutOutput makeSut() {
     var barbersRepository = new InMemoryBarberRepository();
     var usersRepository = new InMemoryUserRepository();
-    var barbersUsecase = new BarbersUsecase(barbersRepository);
-    var usersUsecase = new UsersUsecase(usersRepository);
+    var barbersUsecase = new BarbersUsecase(barbersRepository, usersRepository);
 
-    this.sut = new CreateBarberService(barbersRepository, barbersUsecase, usersUsecase);
+    this.sut = new CreateBarberService(barbersRepository, barbersUsecase);
 
     return new SutOutput(this.sut, barbersRepository, usersRepository);
   }
@@ -42,7 +40,7 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   }
 
   private User registerUser() {
-    var userOrError = userFactory.create(new User.CreateProps(name, email, password, location));
+    var userOrError = userFactory.create(new User.CreateProps(name, email, password, location, null));
     var user = ((Either.Right<AppError, User>) userOrError).value();
     return env.usersRepository().save(user);
   }
@@ -52,7 +50,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
     var user = registerUser();
 
     var response = env.sut()
-        .handle(new CreateBarberService.Request("John Barber", location, description, true, false, user.getId()));
+        .handle(new CreateBarberService.Request(barberName, barberLocation, description, openAtNight, false,
+            user.getId()));
 
     assertTrue(response.isRight());
 
@@ -60,8 +59,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
 
     assertNotNull(data);
     assertNotNull(data.output().id());
-    assertEquals("John Barber", data.output().name());
-    assertEquals(location, data.output().location());
+    assertEquals(barberName, data.output().name());
+    assertEquals(barberLocation, data.output().location());
     assertEquals(description, data.output().description());
     assertTrue(data.output().openAtNight());
     assertFalse(data.output().openOnWeekends());
@@ -73,14 +72,15 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   void shouldTrimLocationAndDescriptionWhenCreatingBarber() {
     var user = registerUser();
 
-    var response = env.sut().handle(new CreateBarberService.Request("John Barber", "  " + location + "  ",
-        "  " + description + "  ", true, true, user.getId()));
+    var response = env.sut().handle(
+        new CreateBarberService.Request(barberName, "  " + barberLocation + "  ", "  " + description + "  ",
+            openAtNight, openOnWeekends, user.getId()));
 
     assertTrue(response.isRight());
 
     var data = ((Either.Right<AppError, CreateBarberService.Response>) response).value();
 
-    assertEquals(location, data.output().location());
+    assertEquals(barberLocation, data.output().location());
     assertEquals(description, data.output().description());
   }
 
@@ -89,7 +89,7 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
     var user = registerUser();
 
     var response = env.sut()
-        .handle(new CreateBarberService.Request("John Barber", location, null, false, false, user.getId()));
+        .handle(new CreateBarberService.Request(barberName, barberLocation, null, false, false, user.getId()));
 
     assertTrue(response.isRight());
 
@@ -103,7 +103,9 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   @Test
   void shouldNotCreateBarberWhenUserIdIsBlank() {
     var error = assertThrows(UserRepositoryError.class, () -> {
-      env.sut().handle(new CreateBarberService.Request("John Barber", location, description, true, true, "   "));
+      env.sut()
+          .handle(new CreateBarberService.Request(barberName, barberLocation, description, openAtNight, openOnWeekends,
+              "   "));
     });
 
     assertEquals(UserRepositoryError.Reason.NOT_FOUND, error.reason);
@@ -113,7 +115,9 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   @Test
   void shouldNotCreateBarberWhenUserDoesNotExist() {
     var error = assertThrows(UserRepositoryError.class, () -> {
-      env.sut().handle(new CreateBarberService.Request("John Barber", location, description, true, true, "invalid-id"));
+      env.sut()
+          .handle(new CreateBarberService.Request(barberName, barberLocation, description, openAtNight, openOnWeekends,
+              "invalid-id"));
     });
 
     assertEquals(UserRepositoryError.Reason.NOT_FOUND, error.reason);
@@ -124,7 +128,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   @Test
   void shouldNotCreateBarberWhenUserIsAlreadyABarber() {
     var user = registerUser();
-    var request = new CreateBarberService.Request("John Barber", location, description, true, true, user.getId());
+    var request = new CreateBarberService.Request(barberName, barberLocation, description, openAtNight, openOnWeekends,
+        user.getId());
 
     env.sut().handle(request);
 
@@ -141,7 +146,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
     var user = registerUser();
 
     var response = env.sut()
-        .handle(new CreateBarberService.Request(invalidName, location, description, true, true, user.getId()));
+        .handle(new CreateBarberService.Request(invalidName, barberLocation, description, openAtNight, openOnWeekends,
+            user.getId()));
 
     assertTrue(response.isLeft());
     assertTrue(env.barbersRepository().items.isEmpty());
