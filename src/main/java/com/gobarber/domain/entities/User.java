@@ -1,5 +1,7 @@
 package com.gobarber.domain.entities;
 
+import java.time.Instant;
+
 import com.gobarber.domain.bases.Entity;
 import com.gobarber.domain.interfaces.EntityFactory;
 
@@ -84,6 +86,15 @@ public class User extends Entity<User.UserProps> {
     this.avatar = props.avatar();
   }
 
+  private User(UserProps props, String id, Instant createdAt, Instant updatedAt) {
+    super(id, props, createdAt, updatedAt);
+
+    this.name = props.name();
+    this.email = props.email();
+    this.password = props.password();
+    this.location = props.location();
+  }
+
   public static class Factory implements EntityFactory<User, CreateProps, UpdateProps> {
     @Override
     public Either<AppError, User> create(CreateProps props) {
@@ -129,6 +140,12 @@ public class User extends Entity<User.UserProps> {
           currentUser.avatar);
 
       return Either.right(new User(currentUser.getId(), validatedProps));
+    }
+
+    public User reconstitute(CreateProps props, String id, Instant createdAt, Instant updatedAt) {
+      Name validName = ((Either.Right<InvalidNameError, Name>) nameFactory.create(props.name())).value();
+      var userProps = new UserProps(validName, props.email(), props.password(), props.location());
+      return new User(userProps, id, createdAt, updatedAt);
     }
   }
 }

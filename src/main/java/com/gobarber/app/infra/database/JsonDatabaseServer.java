@@ -8,13 +8,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.time.Instant;
 
 import com.gobarber.domain.interfaces.IUserRepository;
 
 import com.gobarber.domain.entities.User;
-
-import com.gobarber.domain.shared.AppError;
-import com.gobarber.domain.shared.Either;
 
 public class JsonDatabaseServer implements IUserRepository {
   private final Path filePath;
@@ -62,16 +60,20 @@ public class JsonDatabaseServer implements IUserRepository {
 
       while (matcher.find()) {
         String object = matcher.group(1);
+        String id = extractField(object, "id");
         String name = extractField(object, "name");
         String email = extractField(object, "email");
         String password = extractField(object, "password");
         String location = extractField(object, "location");
+        String createdAtStr = extractField(object, "createdAt");
+        String updatedAtStr = extractField(object, "updatedAt");
 
-        var result = userFactory.create(new User.CreateProps(name, email, password, location));
+        Instant createdAt = (createdAtStr != null) ? Instant.parse(createdAtStr) : Instant.now();
+        Instant updatedAt = (updatedAtStr != null) ? Instant.parse(updatedAtStr) : Instant.now();
 
-        if (result instanceof Either.Right<AppError, User> right) {
-          users.add(right.value());
-        }
+        users.add(
+            userFactory.reconstitute(new User.CreateProps(name, email, password, location), id, createdAt, updatedAt));
+
       }
 
       return users;
