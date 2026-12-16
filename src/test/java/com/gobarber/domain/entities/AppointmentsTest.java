@@ -2,8 +2,6 @@ package com.gobarber.domain.entities;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.time.Instant;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,8 +20,7 @@ class AppointmentsTest extends BaseTest<Appointments.Factory> {
   @BeforeEach
   void setUp() {
     sut = new Appointments.Factory();
-    response = this.sut
-        .create(new Appointments.CreateProps(barberId, userId, solicitedDate, createdAt, updatedAt));
+    response = this.sut.create(new Appointments.CreateProps(barberId, userId, solicitedDate, createdAt, updatedAt));
     currentResponse = ((Either.Right<AppError, Appointments>) response).value();
   }
 

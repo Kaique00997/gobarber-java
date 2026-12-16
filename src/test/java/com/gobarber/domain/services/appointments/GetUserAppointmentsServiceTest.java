@@ -28,8 +28,8 @@ class GetUserAppointmentsServiceTest extends BaseTest<GetUserAppointmentsService
   }
 
   private Appointments createAppointment(String appointmentUserId, Instant date) {
-    var result = appointmentFactory.create(new Appointments.CreateProps(
-        barberId, appointmentUserId, date, createdAt, updatedAt));
+    var result = appointmentFactory
+        .create(new Appointments.CreateProps(barberId, appointmentUserId, date, createdAt, updatedAt));
 
     var appointment = ((Either.Right<AppError, Appointments>) result).value();
     return appointmentsRepository.save(appointment);
@@ -66,4 +66,3 @@ class GetUserAppointmentsServiceTest extends BaseTest<GetUserAppointmentsService
     assertInstanceOf(ArrayDeque.class, data.output().appointments());
   }
 }
-

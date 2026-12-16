@@ -1,4 +1,4 @@
-﻿package com.gobarber.domain.services.barbers;
+package com.gobarber.domain.services.barbers;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -49,9 +49,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   void shouldBeAbleToCreateANewBarber() {
     var user = registerUser();
 
-    var response = env.sut()
-        .handle(new CreateBarberService.Request(barberName, barberLocation, description, openAtNight, false,
-            user.getId()));
+    var response = env.sut().handle(
+        new CreateBarberService.Request(barberName, barberLocation, description, openAtNight, false, user.getId()));
 
     assertTrue(response.isRight());
 
@@ -72,9 +71,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   void shouldTrimLocationAndDescriptionWhenCreatingBarber() {
     var user = registerUser();
 
-    var response = env.sut().handle(
-        new CreateBarberService.Request(barberName, "  " + barberLocation + "  ", "  " + description + "  ",
-            openAtNight, openOnWeekends, user.getId()));
+    var response = env.sut().handle(new CreateBarberService.Request(barberName, "  " + barberLocation + "  ",
+        "  " + description + "  ", openAtNight, openOnWeekends, user.getId()));
 
     assertTrue(response.isRight());
 
@@ -103,9 +101,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   @Test
   void shouldNotCreateBarberWhenUserIdIsBlank() {
     var error = assertThrows(UserRepositoryError.class, () -> {
-      env.sut()
-          .handle(new CreateBarberService.Request(barberName, barberLocation, description, openAtNight, openOnWeekends,
-              "   "));
+      env.sut().handle(
+          new CreateBarberService.Request(barberName, barberLocation, description, openAtNight, openOnWeekends, "   "));
     });
 
     assertEquals(UserRepositoryError.Reason.NOT_FOUND, error.reason);
@@ -115,9 +112,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   @Test
   void shouldNotCreateBarberWhenUserDoesNotExist() {
     var error = assertThrows(UserRepositoryError.class, () -> {
-      env.sut()
-          .handle(new CreateBarberService.Request(barberName, barberLocation, description, openAtNight, openOnWeekends,
-              "invalid-id"));
+      env.sut().handle(new CreateBarberService.Request(barberName, barberLocation, description, openAtNight,
+          openOnWeekends, "invalid-id"));
     });
 
     assertEquals(UserRepositoryError.Reason.NOT_FOUND, error.reason);
@@ -145,9 +141,8 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   void shouldReturnLeftWhenBarberNameIsInvalid() {
     var user = registerUser();
 
-    var response = env.sut()
-        .handle(new CreateBarberService.Request(invalidName, barberLocation, description, openAtNight, openOnWeekends,
-            user.getId()));
+    var response = env.sut().handle(new CreateBarberService.Request(invalidName, barberLocation, description,
+        openAtNight, openOnWeekends, user.getId()));
 
     assertTrue(response.isLeft());
     assertTrue(env.barbersRepository().items.isEmpty());

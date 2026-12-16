@@ -1,4 +1,4 @@
-﻿package com.gobarber.domain.services.barbers;
+package com.gobarber.domain.services.barbers;
 
 import java.time.Instant;
 
@@ -16,8 +16,8 @@ public class CreateBarberService
     extends
       Service<CreateBarberService.Request, CreateBarberService.Response, IBarberRepository, BarbersUsecase, Barber.Factory> {
 
-  public record Request(String name, String location, String description, boolean openAtNight,
-      boolean openOnWeekends, String userId) implements ServiceRequest {}
+  public record Request(String name, String location, String description, boolean openAtNight, boolean openOnWeekends,
+      String userId) implements ServiceRequest {}
 
   public record BarberOutput(String id, String name, String location, String description, Boolean openAtNight,
       Boolean openOnWeekends, String userId, Instant createdAt, Instant updatedAt) implements ServiceOutput {}

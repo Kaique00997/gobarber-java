@@ -29,8 +29,7 @@ class GetAppointmentsByDayServiceTest extends BaseTest<GetAppointmentsByDayServi
   }
 
   private Appointments createAppointment(String userId, Instant date) {
-    var result = appointmentFactory.create(new Appointments.CreateProps(
-        barberId, userId, date, createdAt, updatedAt));
+    var result = appointmentFactory.create(new Appointments.CreateProps(barberId, userId, date, createdAt, updatedAt));
 
     var appointment = ((Either.Right<AppError, Appointments>) result).value();
     return appointmentsRepository.save(appointment);
@@ -40,12 +39,9 @@ class GetAppointmentsByDayServiceTest extends BaseTest<GetAppointmentsByDayServi
   void shouldReturnAppointmentsFromRequestedDay() {
     var day = LocalDate.of(2024, 6, 3);
 
-    var first = createAppointment(
-        userId, Instant.parse("2024-06-03T12:00:00Z"));
-    var second = createAppointment(
-        userId, Instant.parse("2024-06-04T02:00:00Z"));
-    createAppointment(
-        userId, Instant.parse("2024-06-04T03:00:00Z"));
+    var first = createAppointment(userId, Instant.parse("2024-06-03T12:00:00Z"));
+    var second = createAppointment(userId, Instant.parse("2024-06-04T02:00:00Z"));
+    createAppointment(userId, Instant.parse("2024-06-04T03:00:00Z"));
 
     var response = sut.handle(new GetAppointmentsByDayService.Request(day));
 
@@ -62,8 +58,7 @@ class GetAppointmentsByDayServiceTest extends BaseTest<GetAppointmentsByDayServi
 
   @Test
   void shouldReturnEmptyListWhenThereAreNoAppointmentsOnRequestedDay() {
-    var response = sut.handle(
-        new GetAppointmentsByDayService.Request(LocalDate.of(2024, 6, 3)));
+    var response = sut.handle(new GetAppointmentsByDayService.Request(LocalDate.of(2024, 6, 3)));
 
     assertTrue(response.isRight());
 

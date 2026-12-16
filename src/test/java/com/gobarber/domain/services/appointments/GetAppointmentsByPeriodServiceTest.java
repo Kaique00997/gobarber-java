@@ -29,8 +29,7 @@ class GetAppointmentsByPeriodServiceTest extends BaseTest<GetAppointmentsByPerio
   }
 
   private Appointments createAppointment(Instant date) {
-    var result = appointmentFactory.create(new Appointments.CreateProps(
-        barberId, userId, date, createdAt, updatedAt));
+    var result = appointmentFactory.create(new Appointments.CreateProps(barberId, userId, date, createdAt, updatedAt));
 
     var appointment = ((Either.Right<AppError, Appointments>) result).value();
     return appointmentsRepository.save(appointment);
@@ -60,8 +59,7 @@ class GetAppointmentsByPeriodServiceTest extends BaseTest<GetAppointmentsByPerio
 
   @Test
   void shouldReturnEmptyQueueWhenThereAreNoAppointmentsInPeriod() {
-    var response = sut.handle(new GetAppointmentsByPeriodService.Request(
-        Instant.parse("2024-06-03T00:00:00Z"),
+    var response = sut.handle(new GetAppointmentsByPeriodService.Request(Instant.parse("2024-06-03T00:00:00Z"),
         Instant.parse("2024-06-10T00:00:00Z")));
 
     assertTrue(response.isRight());

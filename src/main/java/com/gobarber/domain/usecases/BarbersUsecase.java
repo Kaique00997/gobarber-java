@@ -1,4 +1,4 @@
-﻿package com.gobarber.domain.usecases;
+package com.gobarber.domain.usecases;
 
 import com.gobarber.domain.entities.Barber;
 import com.gobarber.domain.entities.User;
