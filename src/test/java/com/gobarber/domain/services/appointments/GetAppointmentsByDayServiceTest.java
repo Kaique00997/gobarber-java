@@ -15,6 +15,8 @@ import com.gobarber.domain.shared.AppError;
 import com.gobarber.domain.shared.Either;
 import com.gobarber.domain.usecases.AppointmentsUsecase;
 import com.gobarber.inmemory.InMemoryAppointmentRepository;
+import com.gobarber.inmemory.InMemoryBarberRepository;
+import com.gobarber.inmemory.InMemoryUserRepository;
 import com.gobarber.shared.BaseTest;
 
 class GetAppointmentsByDayServiceTest extends BaseTest<GetAppointmentsByDayService> {
@@ -24,7 +26,8 @@ class GetAppointmentsByDayServiceTest extends BaseTest<GetAppointmentsByDayServi
   @BeforeEach
   void setUp() {
     appointmentsRepository = new InMemoryAppointmentRepository();
-    var appointmentsUsecase = new AppointmentsUsecase(appointmentsRepository);
+    var appointmentsUsecase = new AppointmentsUsecase(appointmentsRepository, new InMemoryBarberRepository(),
+        new InMemoryUserRepository());
     sut = new GetAppointmentsByDayService(appointmentsRepository, appointmentsUsecase);
   }
 
