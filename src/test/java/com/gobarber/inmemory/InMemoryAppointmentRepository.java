@@ -27,8 +27,36 @@ public class InMemoryAppointmentRepository implements IAppointmentRepository {
   }
 
   @Override
+  public List<Appointments> findAllBySolicitedDateBetween(Instant start, Instant end) {
+    List<Appointments> appointments = new LinkedList<>();
+
+    for (Appointments appointment : items) {
+      if (!appointment.solicitedDate.isBefore(start) && appointment.solicitedDate.isBefore(end)) {
+        appointments.add(appointment);
+      }
+    }
+
+    return appointments;
+  }
+  
+
+  @Override
   public Appointments save(Appointments appointment) {
     items.add(appointment);
     return appointment;
   }
+
+  @Override
+  public List<Appointments> findAllByUserId(String userId) {
+    List<Appointments> appointments = new LinkedList<>();
+
+    for (Appointments appointment : items) {
+      if (Objects.equals(appointment.userId, userId)) {
+        appointments.add(appointment);
+      }
+    }
+
+    return appointments;
+  }
+
 }
