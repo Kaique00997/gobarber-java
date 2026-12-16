@@ -22,10 +22,20 @@ public class InMemoryAppointmentRepository implements IAppointmentRepository {
 
   @Override
   public Optional<Appointments> findByBarberIdAndDate(String barberId, Instant solicitedDate) {
-    return items.stream()
-        .filter(appointment -> Objects.equals(appointment.barberId, barberId)
-            && Objects.equals(appointment.solicitedDate, solicitedDate))
-        .findFirst();
+    return items.stream().filter(appointment -> Objects.equals(appointment.barberId, barberId)
+        && Objects.equals(appointment.solicitedDate, solicitedDate)).findFirst();
+  }
+
+  @Override
+  public List<Appointments> findAllBySolicitedDateBetween(Instant start, Instant end) {
+    List<Appointments> appointments = new LinkedList<>();
+
+    for (Appointments appointment : items) {
+      if (!appointment.solicitedDate.isBefore(start) && appointment.solicitedDate.isBefore(end)) {
+        appointments.add(appointment);
+      }
+    }
+    return appointments;
   }
 
   @Override
@@ -33,4 +43,18 @@ public class InMemoryAppointmentRepository implements IAppointmentRepository {
     items.add(appointment);
     return appointment;
   }
+
+  @Override
+  public List<Appointments> findAllByUserId(String userId) {
+    List<Appointments> appointments = new LinkedList<>();
+
+    for (Appointments appointment : items) {
+      if (Objects.equals(appointment.userId, userId)) {
+        appointments.add(appointment);
+      }
+    }
+
+    return appointments;
+  }
+
 }
